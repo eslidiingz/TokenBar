@@ -136,9 +136,18 @@ struct MenuBarView: View {
         .frame(width: 250)
     }
 
+    /// The running build's marketing version, shown in the header so it is
+    /// obvious which version is live without digging into the bundle.
+    private static let appVersion =
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "–"
+
     private var header: some View {
-        HStack {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text("TokenBar").font(.headline)
+
+            Text("v\(Self.appVersion)")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
 
             Spacer()
 
