@@ -24,6 +24,9 @@ enum LoginLauncher {
         switch provider {
         case .claude: return home.appendingPathComponent(".claude/.credentials.json")
         case .codex: return home.appendingPathComponent(".codex/auth.json")
+        // Antigravity keeps its live token in the Keychain; this file is the
+        // only on-disk login signal there is to watch after a sign-in.
+        case .antigravity: return home.appendingPathComponent(".gemini/oauth_creds.json")
         }
     }
 
@@ -62,6 +65,14 @@ enum LoginLauncher {
     /// permission, which a hardened-runtime build is refused outright (-1743).
     /// A login shell keeps the PATH the CLI's own launcher may depend on.
     static func launchLogin(for provider: AIProvider) throws {
+        // Antigravity has no CLI to run a login in the terminal: the user signs
+        // in through the IDE, which then writes the licensed token to the
+        // Keychain. So its "Sign in" just brings the app forward.
+        if provider == .antigravity {
+            try launchAntigravityApp()
+            return
+        }
+
         let command = provider == .claude ? "claude" : "codex"
         guard let path = resolvePath(for: command) else {
             throw LaunchError.commandNotFound(command)
@@ -83,6 +94,28 @@ enum LoginLauncher {
         guard NSWorkspace.shared.open(scriptURL) else {
             throw LaunchError.terminalOpenFailed
         }
+    }
+
+    /// Opens the Antigravity IDE so the user can sign in there. The app is
+    /// found by bundle id first, then by its name in /Applications, so a rename
+    /// or a non-standard install location still resolves.
+    private static func launchAntigravityApp() throws {
+        let workspace = NSWorkspace.shared
+        let bundleIDs = ["com.google.antigravity", "com.exafunction.windsurf", "com.google.AntigravityIDE"]
+        for id in bundleIDs {
+            if let url = workspace.urlForApplication(withBundleIdentifier: id) {
+                workspace.open(url)
+                return
+            }
+        }
+        for name in ["Antigravity IDE", "Antigravity"] {
+            let url = URL(fileURLWithPath: "/Applications/\(name).app")
+            if FileManager.default.fileExists(atPath: url.path) {
+                workspace.open(url)
+                return
+            }
+        }
+        throw LaunchError.commandNotFound("Antigravity")
     }
 
     private static func singleQuoted(_ value: String) -> String {

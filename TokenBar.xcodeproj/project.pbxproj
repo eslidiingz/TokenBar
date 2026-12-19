@@ -12,6 +12,7 @@
 		AAAAAAAAAAAAAAAAAAAAAA1C /* UsageViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA12 /* UsageViewModel.swift */; };
 		AAAAAAAAAAAAAAAAAAAAAA1D /* UsageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA13 /* UsageService.swift */; };
 		AAAAAAAAAAAAAAAAAAAAAA1E /* CodexUsageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA14 /* CodexUsageService.swift */; };
+		AAAAAAAAAAAAAAAAAAAAAB01 /* AntigravityUsageService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAB02 /* AntigravityUsageService.swift */; };
 		AAAAAAAAAAAAAAAAAAAAAA1F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA15 /* Models.swift */; };
 		AAAAAAAAAAAAAAAAAAAAAA20 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA16 /* MenuBarView.swift */; };
 		AAAAAAAAAAAAAAAAAAAAAA21 /* LoginLauncher.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA17 /* LoginLauncher.swift */; };
@@ -25,6 +26,7 @@
 		AAAAAAAAAAAAAAAAAAAAAA12 /* UsageViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageViewModel.swift; sourceTree = "<group>"; };
 		AAAAAAAAAAAAAAAAAAAAAA13 /* UsageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsageService.swift; sourceTree = "<group>"; };
 		AAAAAAAAAAAAAAAAAAAAAA14 /* CodexUsageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexUsageService.swift; sourceTree = "<group>"; };
+		AAAAAAAAAAAAAAAAAAAAAB02 /* AntigravityUsageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AntigravityUsageService.swift; sourceTree = "<group>"; };
 		AAAAAAAAAAAAAAAAAAAAAA15 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		AAAAAAAAAAAAAAAAAAAAAA16 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		AAAAAAAAAAAAAAAAAAAAAA17 /* LoginLauncher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginLauncher.swift; sourceTree = "<group>"; };
@@ -67,6 +69,7 @@
 				AAAAAAAAAAAAAAAAAAAAAA12 /* UsageViewModel.swift */,
 				AAAAAAAAAAAAAAAAAAAAAA13 /* UsageService.swift */,
 				AAAAAAAAAAAAAAAAAAAAAA14 /* CodexUsageService.swift */,
+				AAAAAAAAAAAAAAAAAAAAAB02 /* AntigravityUsageService.swift */,
 				AAAAAAAAAAAAAAAAAAAAAA15 /* Models.swift */,
 				AAAAAAAAAAAAAAAAAAAAAA16 /* MenuBarView.swift */,
 				AAAAAAAAAAAAAAAAAAAAAA17 /* LoginLauncher.swift */,
@@ -150,6 +153,7 @@
 				AAAAAAAAAAAAAAAAAAAAAA1C /* UsageViewModel.swift in Sources */,
 				AAAAAAAAAAAAAAAAAAAAAA1D /* UsageService.swift in Sources */,
 				AAAAAAAAAAAAAAAAAAAAAA1E /* CodexUsageService.swift in Sources */,
+				AAAAAAAAAAAAAAAAAAAAAB01 /* AntigravityUsageService.swift in Sources */,
 				AAAAAAAAAAAAAAAAAAAAAA1F /* Models.swift in Sources */,
 				AAAAAAAAAAAAAAAAAAAAAA20 /* MenuBarView.swift in Sources */,
 				AAAAAAAAAAAAAAAAAAAAAA21 /* LoginLauncher.swift in Sources */,
@@ -206,7 +210,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -217,7 +221,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.1;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.eslidiingz.TokenBar;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -232,7 +236,7 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -243,7 +247,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3.1;
+				MARKETING_VERSION = 1.4.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.eslidiingz.TokenBar;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

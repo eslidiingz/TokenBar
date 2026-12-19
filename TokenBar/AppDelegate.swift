@@ -51,9 +51,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A hosted view does not drive the status item's width the way a plain
         // title does, so it is applied by hand whenever the label's content
         // changes — otherwise "9%" and "100%" get the same slot.
-        Publishers.CombineLatest3(viewModel.$claude, viewModel.$codex, viewModel.$codexAvailable)
+        // Any change to a provider's usage or availability can change the
+        // label's width, so one subscription to the whole model covers them all.
+        // objectWillChange fires just before the values update, so the resize is
+        // bounced to the next runloop tick once the new label is in place.
+        viewModel.objectWillChange
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _, _, _ in self?.resizeStatusItem() }
+            .sink { [weak self] _ in
+                DispatchQueue.main.async { self?.resizeStatusItem() }
+            }
             .store(in: &cancellables)
 
         resizeStatusItem()

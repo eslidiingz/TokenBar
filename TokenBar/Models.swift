@@ -5,29 +5,54 @@ import Foundation
 enum AIProvider: String, CaseIterable {
     case claude
     case codex
+    case antigravity
 
     var displayName: String {
         switch self {
         case .claude: return "Claude Code"
         case .codex: return "Codex (ChatGPT)"
+        case .antigravity: return "Antigravity"
         }
     }
 
-    /// Image set in Assets.xcassets used as this provider's badge.
+    /// Image set in Assets.xcassets used as this provider's badge. Providers
+    /// with no bundled artwork fall back to `iconSystemName` and leave this
+    /// empty.
     var iconAssetName: String {
         switch self {
         case .claude: return "ClaudeIcon"
         case .codex: return "OpenAILogo"
+        case .antigravity: return ""
+        }
+    }
+
+    /// The label on this provider's action button when it needs attention.
+    /// Antigravity is already signed in through its app, so there the button
+    /// just reopens it rather than offering a sign-in.
+    var signInActionTitle: String {
+        switch self {
+        case .claude, .codex: return "Sign in"
+        case .antigravity: return "Open Antigravity"
+        }
+    }
+
+    /// An SF Symbol to draw when there is no asset in the catalog. Antigravity
+    /// ships no logo here, so the Gemini-style four-point spark stands in.
+    var iconSystemName: String? {
+        switch self {
+        case .claude, .codex: return nil
+        case .antigravity: return "sparkle"
         }
     }
 
     /// The OpenAI artwork is solid black with an alpha channel, so it has to be
     /// drawn as a template or it disappears on a dark menu bar. The Claude icon
-    /// is full colour and is meant to stay that way.
+    /// is full colour and is meant to stay that way. The Antigravity spark is an
+    /// SF Symbol, so it is tinted like a template too.
     var iconIsTemplate: Bool {
         switch self {
         case .claude: return false
-        case .codex: return true
+        case .codex, .antigravity: return true
         }
     }
 }
@@ -306,6 +331,127 @@ enum CodexUsageServiceError: LocalizedError, LoginRecoverableError {
     var needsLogin: Bool {
         switch self {
         case .credentialsNotFound, .emptyAccessToken, .tokenExpired: return true
+        case .httpError(let statusCode, _): return statusCode == 401
+        case .decodingFailed: return false
+        }
+    }
+}
+
+// MARK: - Antigravity (Google Gemini Code Assist) usage API models
+// POST https://cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary
+//
+// This is the Code Assist quota RPC the Antigravity IDE/CLI itself calls. It is
+// internal and undocumented and may change without notice. The access token is
+// the one the Antigravity app mints and stores in the login Keychain, which is
+// what carries the Code Assist licence — the standalone `gemini` CLI's own
+// token is refused here with "no valid license".
+//
+// The response mirrors the `{ groups, description }` shape the IDE reads. Each
+// group reports what fraction of the window is LEFT (`remainingFraction`, 0…1),
+// so it is flipped to the "percent used" the rest of the app shows.
+
+struct AntigravityQuotaResponse: Decodable {
+    struct Response: Decodable {
+        let groups: [Group]?
+    }
+
+    struct Group: Decodable {
+        let displayName: String?
+        let buckets: [Bucket]?
+    }
+
+    struct Bucket: Decodable {
+        let bucketId: String?
+        let displayName: String?
+        /// "5h" or "weekly".
+        let window: String?
+        /// Fraction of the window still available, 0…1.
+        let remainingFraction: Double?
+        let resetTime: String?
+
+        /// The short window label the rest of the app uses, mapped from the
+        /// API's own window name; its own id is the fallback.
+        var label: String {
+            switch window {
+            case "5h": return "5h"
+            case "weekly": return "7d"
+            default: return window ?? bucketId ?? "Quota"
+            }
+        }
+
+        /// How short this window is, used only to order buckets shortest-first.
+        var windowRank: Int {
+            switch window {
+            case "5h": return 0
+            case "weekly": return 1
+            default: return 2
+            }
+        }
+
+        /// Percent consumed, flipped from the fraction remaining.
+        var percentUsed: Double? {
+            guard let remainingFraction else { return nil }
+            return (1 - remainingFraction) * 100
+        }
+
+        var resetDate: Date? {
+            guard let resetTime else { return nil }
+            return ISO8601.date(from: resetTime)
+        }
+    }
+
+    let response: Response?
+
+    /// The windows for one group — by default Antigravity's own Gemini models,
+    /// matching the app's usage panel. The group is picked by its buckets' id
+    /// prefix; if none matches, the first group is used. Buckets are ordered
+    /// shortest-window-first so the menu bar's first figure is the 5-hour limit.
+    func displayWindows(preferringGroupPrefixed prefix: String) -> [UsageWindowDisplay] {
+        let groups = response?.groups ?? []
+        let chosen = groups.first { group in
+            (group.buckets ?? []).contains { ($0.bucketId ?? "").hasPrefix(prefix) }
+        } ?? groups.first
+
+        return (chosen?.buckets ?? [])
+            .sorted { $0.windowRank < $1.windowRank }
+            .compactMap { bucket in
+                guard let percent = bucket.percentUsed else { return nil }
+                return UsageWindowDisplay(label: bucket.label, percent: percent, resetsAt: bucket.resetDate)
+            }
+    }
+}
+
+enum AntigravityUsageServiceError: LocalizedError, LoginRecoverableError {
+    case credentialsNotFound(detail: String)
+    case emptyAccessToken
+    case tokenExpired
+    case daemonNotRunning
+    case httpError(statusCode: Int, body: String)
+    case decodingFailed(Error)
+
+    var errorDescription: String? {
+        switch self {
+        case .credentialsNotFound(let detail):
+            return "Antigravity credentials were not found (\(detail)). Sign in to Antigravity once."
+        case .emptyAccessToken:
+            return "Antigravity credentials did not contain an access token."
+        case .tokenExpired:
+            return "Your Antigravity session has expired. Open Antigravity to refresh it."
+        case .daemonNotRunning:
+            return "Open Antigravity to load usage — its live session is read from the running app."
+        case .httpError(let statusCode, let body):
+            return "Antigravity usage request failed (HTTP \(statusCode)). \(body.prefix(120))"
+        case .decodingFailed(let error):
+            return "Couldn't parse Antigravity's usage response: \(error.localizedDescription)"
+        }
+    }
+
+    var needsLogin: Bool {
+        switch self {
+        case .credentialsNotFound, .emptyAccessToken, .tokenExpired: return true
+        // Not a credentials problem: the app just is not running. The action
+        // button ("Open Antigravity") launches it rather than a sign-in.
+        case .daemonNotRunning: return true
         case .httpError(let statusCode, _): return statusCode == 401
         case .decodingFailed: return false
         }

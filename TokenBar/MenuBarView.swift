@@ -17,7 +17,9 @@ struct ProviderIcon: View {
     }
 
     private var image: Image {
-        let base = Image(provider.iconAssetName)
+        // Providers with no bundled artwork (Antigravity) draw an SF Symbol.
+        let base = provider.iconSystemName.map { Image(systemName: $0) }
+            ?? Image(provider.iconAssetName)
         let asTemplate = template ?? provider.iconIsTemplate
         return asTemplate ? base.renderingMode(.template) : base
     }
@@ -34,6 +36,7 @@ extension AIProvider {
         switch self {
         case .claude: return Color(red: 0.85, green: 0.47, blue: 0.34)
         case .codex: return Color(red: 0.06, green: 0.64, blue: 0.50)
+        case .antigravity: return Color(red: 0.26, green: 0.52, blue: 0.96)
         }
     }
 
@@ -202,7 +205,7 @@ private struct UsageSection: View {
                 Spacer()
 
                 if usage.needsLogin {
-                    Button("Sign in", action: onSignIn)
+                    Button(usage.provider.signInActionTitle, action: onSignIn)
                         .buttonStyle(.borderedProminent)
                         .controlSize(.small)
                 }
